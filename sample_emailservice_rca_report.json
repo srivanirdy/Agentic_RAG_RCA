@@ -1,0 +1,44 @@
+{
+  "incident_id": "sample_emailservice_001",
+  "predicted_root_cause": "emailservice",
+  "confidence": 0.91,
+  "downstream_services": ["checkoutservice", "frontend"],
+  "top_services": [
+    {"service": "emailservice", "rank": 1, "probability": 0.88},
+    {"service": "checkoutservice", "rank": 2, "probability": 0.54},
+    {"service": "frontend", "rank": 3, "probability": 0.19}
+  ],
+  "supporting_evidence": [
+    {
+      "source": "metrics",
+      "service": "emailservice",
+      "finding": "Email-service resource behavior departed from its normal baseline after injection.",
+      "value": 2.31
+    },
+    {
+      "source": "logs",
+      "service": "checkoutservice",
+      "finding": "Checkout requests reported email notification failures after completing order processing.",
+      "value": 486
+    },
+    {
+      "source": "traces",
+      "service": "emailservice",
+      "finding": "SendOrderConfirmation spans developed an elevated failure rate in the faulty period.",
+      "value": 0.73
+    },
+    {
+      "source": "traces",
+      "service": "checkoutservice",
+      "finding": "Checkout spans failed while waiting for the downstream email confirmation operation.",
+      "value": 417
+    }
+  ],
+  "explanation": "The emailservice is the originating root cause. Failed SendOrderConfirmation spans and abnormal local telemetry appeared after fault injection. Checkoutservice also reported failures, but it is the caller and therefore represents downstream impact rather than the original fault location.",
+  "recommendations": [
+    "Inspect emailservice SendOrderConfirmation failures and dependency timeouts.",
+    "Check SMTP or notification-provider connectivity and credentials.",
+    "Make confirmation delivery asynchronous so checkout can complete during email outages.",
+    "Add retry limits, dead-letter handling, and email-service availability alerts."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "incident_id": "sample_cartservice_001",
+  "predicted_root_cause": "cartservice",
+  "confidence": 0.94,
+  "downstream_services": ["frontend", "checkoutservice"],
+  "top_services": [
+    {"service": "cartservice", "rank": 1, "probability": 0.92},
+    {"service": "redis", "rank": 2, "probability": 0.47},
+    {"service": "checkoutservice", "rank": 3, "probability": 0.22}
+  ],
+  "supporting_evidence": [
+    {
+      "source": "metrics",
+      "service": "cartservice",
+      "finding": "Cart-service latency and socket activity increased immediately after fault injection.",
+      "value": 3.84
+    },
+    {
+      "source": "logs",
+      "service": "cartservice",
+      "finding": "Cart operations began reporting storage and request failures during the faulty period.",
+      "value": 692
+    },
+    {
+      "source": "traces",
+      "service": "cartservice",
+      "finding": "AddItem and GetCart operations showed an increased non-zero status rate.",
+      "value": 0.68
+    },
+    {
+      "source": "logs",
+      "service": "checkoutservice",
+      "finding": "Checkout could not retrieve the customer cart, indicating downstream propagation.",
+      "value": 314
+    }
+  ],
+  "explanation": "The cartservice is the most likely root cause because its local metrics, logs, and trace operations all changed after fault injection. Checkoutservice and frontend errors occurred when they attempted to retrieve cart data, making them affected downstream services rather than the origin of the incident.",
+  "recommendations": [
+    "Inspect cartservice connectivity to Redis and review connection-pool exhaustion.",
+    "Check AddItem and GetCart error paths around the incident start time.",
+    "Add timeouts, bounded retries, and circuit breakers for cart storage calls.",
+    "Monitor cart latency, Redis availability, socket usage, and failed trace spans."
+  ]
+}

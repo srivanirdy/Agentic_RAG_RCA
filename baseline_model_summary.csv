@@ -1,0 +1,3 @@
+model,top1_accuracy,top3_accuracy,mrr,mean_true_rank
+Logistic Regression,1.0,1.0,1.0,1.0
+Random Forest,1.0,1.0,1.0,1.0

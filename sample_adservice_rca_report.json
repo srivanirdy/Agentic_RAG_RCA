@@ -1,0 +1,44 @@
+{
+  "incident_id": "sample_adservice_001",
+  "predicted_root_cause": "adservice",
+  "confidence": 0.96,
+  "downstream_services": ["frontend"],
+  "top_services": [
+    {"service": "adservice", "rank": 1, "probability": 0.94},
+    {"service": "frontend", "rank": 2, "probability": 0.31},
+    {"service": "checkoutservice", "rank": 3, "probability": 0.12}
+  ],
+  "supporting_evidence": [
+    {
+      "source": "metrics",
+      "service": "adservice",
+      "finding": "CPU usage increased by approximately 203% after fault injection.",
+      "value": 202.94
+    },
+    {
+      "source": "metrics",
+      "service": "adservice",
+      "finding": "Memory usage increased by approximately 19.2% during the faulty period.",
+      "value": 19.24
+    },
+    {
+      "source": "logs",
+      "service": "frontend",
+      "finding": "The message 'failed to retrieve ads' appeared 2,138 times after the incident began.",
+      "value": 2138
+    },
+    {
+      "source": "traces",
+      "service": "adservice",
+      "finding": "GetAds operations returned non-zero status codes after fault injection.",
+      "value": 14
+    }
+  ],
+  "explanation": "The adservice is the most likely originating service because its CPU and memory changed sharply after fault injection and its GetAds trace operations began failing. The frontend produced many 'failed to retrieve ads' messages, but those errors are downstream symptoms caused by its dependency on adservice.",
+  "recommendations": [
+    "Inspect the adservice deployment and application logs around the injection time.",
+    "Review recent changes to the GetAds code path and its external dependencies.",
+    "Add health checks and circuit-breaking behavior for ad retrieval requests.",
+    "Monitor adservice CPU, memory, socket count, and failed span rate together."
+  ]
+}
